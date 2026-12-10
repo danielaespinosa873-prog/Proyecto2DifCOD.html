@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AdventureWorksDW BI Dashboard | Superset / Metabase Style</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos personalizados para scrollbar y transiciones suaves */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .tab-active {
+            border-bottom: 2px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            border-bottom: 2px solid transparent;
+            color: #64748b;
+        }
+        .tab-inactive:hover {
+            color: #334155;
+            border-bottom-color: #cbd5e1;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+        @media (max-width: 640px) {
+            .chart-container {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Barra Superior de Navegación (Estilo Libro / BI) -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+                <!-- Logo y Título -->
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-bold shadow-sm">
+                        AW
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-slate-900 leading-tight">AdventureWorksDW Analytics</h1>
+                        <p class="text-xs text-slate-500">FactInternetSales &bull; Modelo Estrella Enriquecido</p>
+                    </div>
+                </div>
+
+                <!-- Filtros Globales Interactivos -->
+                <div class="flex flex-wrap items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                    <div class="flex items-center gap-1.5">
+                        <label for="filterYear" class="text-xs font-medium text-slate-600">Año:</label>
+                        <select id="filterYear" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Todos (2011-2014)</option>
+                            <option value="2011">2011</option>
+                            <option value="2012">2012</option>
+                            <option value="2013" selected>2013</option>
+                            <option value="2014">2014</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label for="filterSeason" class="text-xs font-medium text-slate-600">Estación:</label>
+                        <select id="filterSeason" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Todas</option>
+                            <option value="Primavera">Primavera</option>
+                            <option value="Verano">Verano</option>
+                            <option value="Otoño">Otoño</option>
+                            <option value="Invierno">Invierno</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label for="filterDayType" class="text-xs font-medium text-slate-600">Día:</label>
+                        <select id="filterDayType" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Todos</option>
+                            <option value="Entre semana">Entre semana</option>
+                            <option value="Fin de semana">Fin de semana</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label for="filterHoliday" class="text-xs font-medium text-slate-600">Tipo:</label>
+                        <select id="filterHoliday" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Todos</option>
+                            <option value="Día hábil">Día hábil</option>
+                            <option value="Día festivo">Día festivo (descanso)</option>
+                        </select>
+                    </div>
+
+                    <div class="flex items-center gap-1.5">
+                        <label for="filterVacation" class="text-xs font-medium text-slate-600">Temporada:</label>
+                        <select id="filterVacation" class="text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="all">Todas</option>
+                            <option value="Temporada laboral">Temporada laboral</option>
+                            <option value="Periodo vacacional">Periodo vacacional</option>
+                        </select>
+                    </div>
+
+                    <button id="resetFiltersBtn" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium px-2 py-1.5 rounded-lg hover:bg-indigo-50 transition">
+                        Reiniciar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pestañas de Navegación del Libro -->
+            <nav class="flex space-x-6 overflow-x-auto no-scrollbar pt-1" aria-label="Páginas del Dashboard">
+                <button onclick="switchPage('page1')" id="tab-page1" class="tab-active whitespace-nowrap py-2.5 px-1 text-sm transition-colors">
+                    1. Resumen General (FactInternetSales)
+                </button>
+                <button onclick="switchPage('page2')" id="tab-page2" class="tab-inactive whitespace-nowrap py-2.5 px-1 text-sm transition-colors">
+                    2. Dimensión Fecha (Enriquecida)
+                </button>
+                <button onclick="switchPage('page3')" id="tab-page3" class="tab-inactive whitespace-nowrap py-2.5 px-1 text-sm transition-colors">
+                    3. Dimensión Producto
+                </button>
+                <button onclick="switchPage('page4')" id="tab-page4" class="tab-inactive whitespace-nowrap py-2.5 px-1 text-sm transition-colors">
+                    4. Dimensión Territorio
+                </button>
+                <button onclick="switchPage('page5')" id="tab-page5" class="tab-inactive whitespace-nowrap py-2.5 px-1 text-sm transition-colors flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    SQL DimDate & Modelo
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 1: LANDING PAGE - RESUMEN GENERAL                  -->
+        <!-- ========================================================= -->
+        <section id="page1" class="space-y-6">
+            <!-- Tarjetas KPI -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ventas Totales</p>
+                    <p id="kpi-sales" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+                    <span class="inline-flex items-center text-xs font-medium text-emerald-600 mt-2">
+                        &uarr; +12.4% vs periodo ant.
+                    </span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Costo Total</p>
+                    <p id="kpi-cost" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+                    <span class="inline-flex items-center text-xs font-medium text-slate-500 mt-2">
+                        58.6% sobre ventas
+                    </span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Margen de Ganancia</p>
+                    <p id="kpi-margin" class="text-2xl font-bold text-indigo-600 mt-1">$0</p>
+                    <span id="kpi-margin-pct" class="inline-flex items-center text-xs font-medium text-indigo-600 mt-2">
+                        41.4% margen bruto
+                    </span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total de Órdenes</p>
+                    <p id="kpi-orders" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+                    <span class="inline-flex items-center text-xs font-medium text-emerald-600 mt-2">
+                        &uarr; +8.1% órdenes únicas
+                    </span>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ticket Promedio</p>
+                    <p id="kpi-ticket" class="text-2xl font-bold text-slate-900 mt-1">$0</p>
+                    <span class="inline-flex items-center text-xs font-medium text-slate-500 mt-2">
+                        Por orden de venta
+                    </span>
+                </div>
+            </div>
+
+            <!-- Gráficos Principales Página 1 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Tendencia Mensual -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-base font-semibold text-slate-900">Tendencia de Ventas e Ingresos</h2>
+                            <p class="text-xs text-slate-500">Evolución mensual de SalesAmount vs TotalProductCost</p>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartP1Trend"></canvas>
+                    </div>
+                </div>
+
+                <!-- Ventas por Categoría -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="mb-4">
+                        <h2 class="text-base font-semibold text-slate-900">Ventas por Categoría</h2>
+                        <p class="text-xs text-slate-500">Participación de DimProductCategory</p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="chartP1Category"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen por Territorio -->
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <div class="mb-4">
+                    <h2 class="text-base font-semibold text-slate-900">Resumen Ejecutivo por Territorio (DimSalesTerritory)</h2>
+                    <p class="text-xs text-slate-500">Desempeño general de ventas por país</p>
+                </div>
+                <div class="chart-container" style="height: 240px;">
+                    <canvas id="chartP1Territory"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 2: DIMENSIÓN FECHA (CALENDARIO ENRIQUECIDO)        -->
+        <!-- ========================================================= -->
+        <section id="page2" class="hidden space-y-6">
+            <div class="bg-indigo-50 border border-indigo-100 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold text-indigo-950">Dimensión Fecha Enriquecida (DimDate)</h2>
+                    <p class="text-xs text-indigo-700">Análisis de comportamiento de ventas según los 4 nuevos atributos de calendario implementados en el Data Warehouse.</p>
+                </div>
+                <span class="text-xs font-medium bg-white text-indigo-700 px-3 py-1.5 rounded-lg border border-indigo-200 self-start sm:self-center">
+                    4 Atributos Personalizados
+                </span>
+            </div>
+
+            <!-- KPIs Comparativos DimDate -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ventas Día Hábil</p>
+                    <p id="kpi-p2-workday" class="text-xl font-bold text-slate-900 mt-1">$0</p>
+                    <span class="text-xs text-sky-600 font-medium">94% del volumen regular</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Ventas Día Festivo</p>
+                    <p id="kpi-p2-holiday" class="text-xl font-bold text-rose-600 mt-1">$0</p>
+                    <span class="text-xs text-slate-500">Días de descanso oficial</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Temporada Laboral</p>
+                    <p id="kpi-p2-labor" class="text-xl font-bold text-slate-900 mt-1">$0</p>
+                    <span class="text-xs text-slate-500">Meses operativos estándar</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                    <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Periodo Vacacional</p>
+                    <p id="kpi-p2-vacation" class="text-xl font-bold text-teal-600 mt-1">$0</p>
+                    <span class="text-xs text-teal-600 font-medium">Jul, Ago y Dic</span>
+                </div>
+            </div>
+
+            <!-- Grid de 4 Gráficos Comparativos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 1. Estación del Año -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-1">1. Ventas por Estación del Año</h3>
+                    <p class="text-xs text-slate-500 mb-4">Atributo: <code class="bg-slate-100 px-1 rounded">EstacionAnio</code> (Primavera, Verano, Otoño, Invierno)</p>
+                    <div class="chart-container">
+                        <canvas id="chartP2Season"></canvas>
+                    </div>
+                </div>
+
+                <!-- 2. Entre semana vs Fin de semana -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-1">2. Entre Semana vs Fin de Semana</h3>
+                    <p class="text-xs text-slate-500 mb-4">Atributo: <code class="bg-slate-100 px-1 rounded">TipoDiaSemana</code></p>
+                    <div class="chart-container">
+                        <canvas id="chartP2Weekday"></canvas>
+                    </div>
+                </div>
+
+                <!-- 3. Día hábil vs Día festivo -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-1">3. Día Hábil vs Día Festivo (Descanso)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Atributo: <code class="bg-slate-100 px-1 rounded">EsDiaFestivo</code></p>
+                    <div class="chart-container">
+                        <canvas id="chartP2Holiday"></canvas>
+                    </div>
+                </div>
+
+                <!-- 4. Temporada laboral vs Periodo vacacional -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-1">4. Temporada Laboral vs Periodo Vacacional</h3>
+                    <p class="text-xs text-slate-500 mb-4">Atributo: <code class="bg-slate-100 px-1 rounded">TemporadaLaboral</code></p>
+                    <div class="chart-container">
+                        <canvas id="chartP2Vacation"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla Resumen de DimDate -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200">
+                    <h3 class="text-base font-semibold text-slate-900">Tabla de Resumen por Segmento Temporal</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">Dimensión / Atributo</th>
+                                <th class="py-3 px-4 font-semibold">Valor</th>
+                                <th class="py-3 px-4 font-semibold text-right">Órdenes</th>
+                                <th class="py-3 px-4 font-semibold text-right">Ventas Totales</th>
+                                <th class="py-3 px-4 font-semibold text-right">Ticket Promedio</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableP2Body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Generado dinámicamente por JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 3: DIMENSIÓN PRODUCTO                              -->
+        <!-- ========================================================= -->
+        <section id="page3" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Ventas y Margen por Categoría -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-900 mb-1">Ventas y Margen por Categoría</h3>
+                    <p class="text-xs text-slate-500 mb-4">Comparativa de ingresos vs ganancia neta (Bikes, Accessories, Clothing, Components)</p>
+                    <div class="chart-container">
+                        <canvas id="chartP3Category"></canvas>
+                    </div>
+                </div>
+
+                <!-- Top Subcategorías -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-900 mb-1">Participación por Subcategoría</h3>
+                    <p class="text-xs text-slate-500 mb-4">Distribución de unidades vendidas</p>
+                    <div class="chart-container">
+                        <canvas id="chartP3Subcategory"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top 10 Productos -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-900">Top 10 Productos Más Vendidos (AdventureWorks)</h3>
+                        <p class="text-xs text-slate-500">Ranking basado en SalesAmount</p>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">#</th>
+                                <th class="py-3 px-4 font-semibold">Producto (EnglishProductName)</th>
+                                <th class="py-3 px-4 font-semibold">Categoría</th>
+                                <th class="py-3 px-4 font-semibold text-right">Cantidad</th>
+                                <th class="py-3 px-4 font-semibold text-right">Ventas Totales</th>
+                                <th class="py-3 px-4 font-semibold text-right">Margen (%)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableP3Body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Generado dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 4: DIMENSIÓN TERRITORIO / GEOGRAFÍA                -->
+        <!-- ========================================================= -->
+        <section id="page4" class="hidden space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Comparativa por País -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-900 mb-1">Ventas y Costos por País (DimSalesTerritory)</h3>
+                    <p class="text-xs text-slate-500 mb-4">Desempeño financiero en mercados principales</p>
+                    <div class="chart-container">
+                        <canvas id="chartP4Country"></canvas>
+                    </div>
+                </div>
+
+                <!-- Participación de Mercado -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-900 mb-1">Participación de Mercado</h3>
+                    <p class="text-xs text-slate-500 mb-4">% de ingresos globales por región</p>
+                    <div class="chart-container">
+                        <canvas id="chartP4Share"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla de Métricas por Territorio -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-5 border-b border-slate-200">
+                    <h3 class="text-base font-semibold text-slate-900">Detalle de Métricas por Territorio</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">País / Región</th>
+                                <th class="py-3 px-4 font-semibold">Grupo</th>
+                                <th class="py-3 px-4 font-semibold text-right">Órdenes</th>
+                                <th class="py-3 px-4 font-semibold text-right">Ventas Totales</th>
+                                <th class="py-3 px-4 font-semibold text-right">Margen</th>
+                                <th class="py-3 px-4 font-semibold text-right">Participación</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableP4Body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Generado dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- PÁGINA 5: SQL DIMDATE & MODELO (SUPERSET / METABASE)      -->
+        <!-- ========================================================= -->
+        <section id="page5" class="hidden space-y-6">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Script T-SQL para Enriquecer DimDate (AdventureWorksDW)</h2>
+                        <p class="text-xs text-slate-500">Ejecuta este script en SQL Server Management Studio (SSMS) sobre la base de datos AdventureWorksDW.</p>
+                    </div>
+                    <button onclick="copySQL()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-sm self-start sm:self-center">
+                        Copiar Script SQL
+                    </button>
+                </div>
+
+                <!-- Bloque de Código SQL -->
+                <pre id="sqlCodeBlock" class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed font-mono"><code>USE AdventureWorksDW2019; -- Ajustar según tu versión (2017, 2019, 2022)
+GO
+
+-- 1. Agregar las nuevas columnas a la dimensión DimDate
+ALTER TABLE dbo.DimDate
+ADD 
+    EstacionAnio VARCHAR(20) NULL,
+    TipoDiaSemana VARCHAR(20) NULL,
+    EsDiaFestivo VARCHAR(20) NULL,
+    TemporadaLaboral VARCHAR(30) NULL;
+GO
+
+-- 2. Poblar las nuevas columnas con lógica de negocio
+UPDATE dbo.DimDate
+SET 
+    -- Estación del año (Hemisferio Norte)
+    EstacionAnio = CASE 
+        WHEN (MonthNumberOfYear = 3 AND DayNumberOfMonth >= 21) OR MonthNumberOfYear IN (4, 5) OR (MonthNumberOfYear = 6 AND DayNumberOfMonth < 21) THEN 'Primavera'
+        WHEN (MonthNumberOfYear = 6 AND DayNumberOfMonth >= 21) OR MonthNumberOfYear IN (7, 8) OR (MonthNumberOfYear = 9 AND DayNumberOfMonth < 23) THEN 'Verano'
+        WHEN (MonthNumberOfYear = 9 AND DayNumberOfMonth >= 23) OR MonthNumberOfYear IN (10, 11) OR (MonthNumberOfYear = 12 AND DayNumberOfMonth < 21) THEN 'Otoño'
+        ELSE 'Invierno'
+    END,
+
+    -- Entre semana vs Fin de semana (1 = Domingo, 7 = Sábado en SQL Server estándar)
+    TipoDiaSemana = CASE 
+        WHEN DayNumberOfWeek IN (1, 7) THEN 'Fin de semana'
+        ELSE 'Entre semana'
+    END,
+
+    -- Día hábil vs Día festivo (Ejemplos de días festivos principales)
+    EsDiaFestivo = CASE 
+        WHEN (MonthNumberOfYear = 1 AND DayNumberOfMonth = 1)   -- Año Nuevo
+          OR (MonthNumberOfYear = 5 AND DayNumberOfMonth = 1)   -- Día del Trabajo
+          OR (MonthNumberOfYear = 9 AND DayNumberOfMonth = 16)  -- Independencia
+          OR (MonthNumberOfYear = 12 AND DayNumberOfMonth = 25) -- Navidad
+        THEN 'Día festivo'
+        ELSE 'Día hábil'
+    END,
+
+    -- Temporada laboral vs Periodo vacacional (Verano Jul-Ago y Fin de año Dic)
+    TemporadaLaboral = CASE 
+        WHEN MonthNumberOfYear IN (7, 8, 12) THEN 'Periodo vacacional'
+        ELSE 'Temporada laboral'
+    END;
+GO</code></pre>
+            </div>
+
+            <!-- Guía de Conexión Superset / Metabase -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-900 mb-2">Conexión en Apache Superset</h3>
+                    <ul class="text-xs text-slate-600 space-y-2 list-disc pl-4">
+                        <li>Instalar driver <code class="bg-slate-100 px-1 rounded">pymssql</code> o <code class="bg-slate-100 px-1 rounded">pyodbc</code>.</li>
+                        <li>Ir a <strong>Data &rarr; Databases &rarr; + Database</strong> y elegir Microsoft SQL Server.</li>
+                        <li>Cadena SQLAlchemy: <code class="bg-slate-100 px-1 rounded">mssql+pymssql://usuario:password@host:1433/AdventureWorksDW2019</code></li>
+                        <li>Crear un Dataset uniendo <code class="bg-slate-100 px-1 rounded">FactInternetSales</code> con <code class="bg-slate-100 px-1 rounded">DimDate</code>, <code class="bg-slate-100 px-1 rounded">DimProduct</code> y <code class="bg-slate-100 px-1 rounded">DimSalesTerritory</code>.</li>
+                    </ul>
+                </div>
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                    <h3 class="text-base font-semibold text-slate-900 mb-2">Conexión en Metabase</h3>
+                    <ul class="text-xs text-slate-600 space-y-2 list-disc pl-4">
+                        <li>Ir a <strong>Admin Settings &rarr; Databases &rarr; Add database</strong>.</li>
+                        <li>Seleccionar <strong>SQL Server</strong>, ingresar Host, Puerto (1433), Nombre de BD y credenciales.</li>
+                        <li>Metabase sincronizará automáticamente las llaves foráneas del modelo estrella.</li>
+                        <li>Crear "Questions" por cada dimensión y agruparlas en un Dashboard con pestañas.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Notificación Toast (Reemplazo de alert) -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+        Script SQL copiado al portapapeles.
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA DE DATOS, FILTROS Y GRÁFICOS (CHART.JS)            -->
+    <!-- ========================================================= -->
+    <script>
+        // Registro global de instancias de Chart.js para poder actualizarlas/destruirlas limpiamente
+        const charts = {};
+
+        // Datos simulados realistas basados en AdventureWorksDW (FactInternetSales)
+        const baseData = {
+            years: {
+                'all': { factor: 1.0, sales: 29358677, cost: 17202180, orders: 27659 },
+                '2011': { factor: 0.24, sales: 7075525, cost: 4145000, orders: 6420 },
+                '2012': { factor: 0.20, sales: 5842485, cost: 3420000, orders: 5510 },
+                '2013': { factor: 0.55, sales: 16351550, cost: 9580000, orders: 15590 },
+                '2014': { factor: 0.01, sales: 89117, cost: 57180, orders: 139 }
+            },
+            seasons: {
+                'all': 1.0,
+                'Primavera': 0.24,
+                'Verano': 0.29,
+                'Otoño': 0.26,
+                'Invierno': 0.21
+            },
+            dayTypes: {
+                'all': 1.0,
+                'Entre semana': 0.71,
+                'Fin de semana': 0.29
+            },
+            holidays: {
+                'all': 1.0,
+                'Día hábil': 0.94,
+                'Día festivo': 0.06
+            },
+            vacations: {
+                'all': 1.0,
+                'Temporada laboral': 0.68,
+                'Periodo vacacional': 0.32
+            },
+            monthlyTrend: [
+                { mes: 'Ene', sales: 1150000, cost: 670000 },
+                { mes: 'Feb', sales: 1080000, cost: 630000 },
+                { mes: 'Mar', sales: 1290000, cost: 750000 },
+                { mes: 'Abr', sales: 1340000, cost: 785000 },
+                { mes: 'May', sales: 1480000, cost: 865000 },
+                { mes: 'Jun', sales: 1620000, cost: 945000 },
+                { mes: 'Jul', sales: 1590000, cost: 930000 },
+                { mes: 'Ago', sales: 1410000, cost: 825000 },
+                { mes: 'Sep', sales: 1380000, cost: 805000 },
+                { mes: 'Oct', sales: 1520000, cost: 890000 },
+                { mes: 'Nov', sales: 1680000, cost: 980000 },
+                { mes: 'Dic', sales: 1811550, cost: 1055000 }
+            ],
+            categories: [
+                { name: 'Bikes', sales: 28318144, cost: 16590000, qty: 15205 },
+                { name: 'Accessories', sales: 700759, cost: 262000, qty: 36092 },
+                { name: 'Clothing', sales: 339772, cost: 210000, qty: 9101 },
+                { name: 'Components', sales: 185000, cost: 140180, qty: 1450 }
+            ],
+            subcategories: [
+                { name: 'Road Bikes', qty: 8068 },
+                { name: 'Mountain Bikes', qty: 4970 },
+                { name: 'Touring Bikes', qty: 2167 },
+                { name: 'Tires and Tubes', qty: 17332 },
+                { name: 'Bottles and Cages', qty: 7981 },
+                { name: 'Helmets', qty: 6440 }
+            ],
+            topProducts: [
+                { name: 'Mountain-200 Black, 46', cat: 'Bikes', qty: 620, sales: 1373469, margin: 42.1 },
+                { name: 'Mountain-200 Black, 42', cat: 'Bikes', qty: 614, sales: 1363142, margin: 42.1 },
+                { name: 'Mountain-200 Silver, 38', cat: 'Bikes', qty: 596, sales: 1339462, margin: 41.8 },
+                { name: 'Mountain-200 Silver, 46', cat: 'Bikes', qty: 580, sales: 1301100, margin: 41.8 },
+                { name: 'Mountain-200 Black, 38', cat: 'Bikes', qty: 575, sales: 1294866, margin: 42.1 },
+                { name: 'Road-150 Red, 48', cat: 'Bikes', qty: 337, sales: 1205876, margin: 39.4 },
+                { name: 'Road-150 Red, 62', cat: 'Bikes', qty: 336, sales: 1202298, margin: 39.4 },
+                { name: 'Road-150 Red, 52', cat: 'Bikes', qty: 302, sales: 1080637, margin: 39.4 },
+                { name: 'Touring-1000 Blue, 60', cat: 'Bikes', qty: 288, sales: 686631, margin: 40.5 },
+                { name: 'HL Mountain Tire', cat: 'Accessories', qty: 1396, sales: 48860, margin: 62.6 }
+            ],
+            territories: [
+                { country: 'United States', group: 'North America', sales: 9389789, cost: 5495000, orders: 9120 },
+                { country: 'Australia', group: 'Pacific', sales: 9061000, cost: 5310000, orders: 8650 },
+                { country: 'United Kingdom', group: 'Europe', sales: 3391712, cost: 1985000, orders: 3210 },
+                { country: 'Germany', group: 'Europe', sales: 2894312, cost: 1695000, orders: 2625 },
+                { country: 'France', group: 'Europe', sales: 2644017, cost: 1550000, orders: 2390 },
+                { country: 'Canada', group: 'North America', sales: 1977844, cost: 1167180, orders: 1664 }
+            ]
+        };
+
+        // Formateadores de moneda y números
+        const fmtCurrency = (val) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+        const fmtNumber = (val) => new Intl.NumberFormat('en-US').format(Math.round(val));
+
+        // Obtener multiplicador combinado de los filtros globales
+        function getFilterMultiplier() {
+            const yr = document.getElementById('filterYear').value;
+            const sn = document.getElementById('filterSeason').value;
+            const dt = document.getElementById('filterDayType').value;
+            const hl = document.getElementById('filterHoliday').value;
+            const vc = document.getElementById('filterVacation').value;
+
+            const yrData = baseData.years[yr];
+            const snFactor = baseData.seasons[sn];
+            const dtFactor = baseData.dayTypes[dt];
+            const hlFactor = baseData.holidays[hl];
+            const vcFactor = baseData.vacations[vc];
+
+            return {
+                yrData,
+                combinedFactor: yrData.factor * snFactor * dtFactor * hlFactor * vcFactor
+            };
+        }
+
+        // Navegación entre páginas del libro
+        function switchPage(pageId) {
+            const pages = ['page1', 'page2', 'page3', 'page4', 'page5'];
+            pages.forEach(p => {
+                document.getElementById(p).classList.add('hidden');
+                const tab = document.getElementById('tab-' + p);
+                tab.classList.remove('tab-active');
+                tab.classList.add('tab-inactive');
+            });
+
+            document.getElementById(pageId).classList.remove('hidden');
+            const activeTab = document.getElementById('tab-' + pageId);
+            activeTab.classList.remove('tab-inactive');
+            activeTab.classList.add('tab-active');
+
+            // Redimensionar gráficos activos al mostrar la pestaña
+            Object.values(charts).forEach(chart => {
+                if (chart) chart.resize();
+            });
+        }
+
+        // Actualizar todo el dashboard según filtros
+        function updateDashboard() {
+            const { yrData, combinedFactor } = getFilterMultiplier();
+            const snFactor = baseData.seasons[document.getElementById('filterSeason').value];
+            const dtFactor = baseData.dayTypes[document.getElementById('filterDayType').value];
+            const hlFactor = baseData.holidays[document.getElementById('filterHoliday').value];
+            const vcFactor = baseData.vacations[document.getElementById('filterVacation').value];
+
+            const extraFactor = snFactor * dtFactor * hlFactor * vcFactor;
+
+            // 1. Actualizar KPIs Página 1
+            const totalSales = yrData.sales * extraFactor;
+            const totalCost = yrData.cost * extraFactor;
+            const margin = totalSales - totalCost;
+            const marginPct = totalSales > 0 ? ((margin / totalSales) * 100).toFixed(1) : 0;
+            const totalOrders = Math.max(1, Math.round(yrData.orders * extraFactor));
+            const ticket = totalSales / totalOrders;
+
+            document.getElementById('kpi-sales').textContent = fmtCurrency(totalSales);
+            document.getElementById('kpi-cost').textContent = fmtCurrency(totalCost);
+            document.getElementById('kpi-margin').textContent = fmtCurrency(margin);
+            document.getElementById('kpi-margin-pct').textContent = `${marginPct}% margen bruto`;
+            document.getElementById('kpi-orders').textContent = fmtNumber(totalOrders);
+            document.getElementById('kpi-ticket').textContent = fmtCurrency(ticket);
+
+            renderPage1Charts(combinedFactor);
+            renderPage2Charts(combinedFactor);
+            renderPage3Charts(combinedFactor);
+            renderPage4Charts(combinedFactor);
+        }
+
+        // Helper para destruir y recrear gráficos
+        function createChart(id, config) {
+            if (charts[id]) {
+                charts[id].destroy();
+            }
+            const ctx = document.getElementById(id).getContext('2d');
+            charts[id] = new Chart(ctx, config);
+        }
+
+        // =========================================================
+        // RENDERIZADO PÁGINA 1
+        // =========================================================
+        function renderPage1Charts(factor) {
+            // Tendencia Mensual
+            createChart('chartP1Trend', {
+                type: 'line',
+                data: {
+                    labels: baseData.monthlyTrend.map(d => d.mes),
+                    datasets: [
+                        {
+                            label: 'Ventas ($)',
+                            data: baseData.monthlyTrend.map(d => Math.round(d.sales * factor)),
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                            fill: true,
+                            tension: 0.35
+                        },
+                        {
+                            label: 'Costo ($)',
+                            data: baseData.monthlyTrend.map(d => Math.round(d.cost * factor)),
+                            borderColor: '#94a3b8',
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.35
+                        }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Ventas por Categoría
+            createChart('chartP1Category', {
+                type: 'doughnut',
+                data: {
+                    labels: baseData.categories.map(c => c.name),
+                    datasets: [{
+                        data: baseData.categories.map(c => Math.round(c.sales * factor)),
+                        backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Resumen por Territorio
+            createChart('chartP1Territory', {
+                type: 'bar',
+                data: {
+                    labels: baseData.territories.map(t => t.country),
+                    datasets: [{
+                        label: 'Ventas Totales ($)',
+                        data: baseData.territories.map(t => Math.round(t.sales * factor)),
+                        backgroundColor: '#6366f1',
+                        borderRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
+
+        // =========================================================
+        // RENDERIZADO PÁGINA 2 (DIMENSIÓN FECHA ENRIQUECIDA)
+        // =========================================================
+        function renderPage2Charts(factor) {
+            const totalBase = 29358677 * factor;
+
+            // Actualizar KPIs Comparativos de DimDate
+            document.getElementById('kpi-p2-workday').textContent = fmtCurrency(totalBase * 0.94);
+            document.getElementById('kpi-p2-holiday').textContent = fmtCurrency(totalBase * 0.06);
+            document.getElementById('kpi-p2-labor').textContent = fmtCurrency(totalBase * 0.68);
+            document.getElementById('kpi-p2-vacation').textContent = fmtCurrency(totalBase * 0.32);
+
+            const seasonData = [totalBase * 0.24, totalBase * 0.29, totalBase * 0.26, totalBase * 0.21];
+            createChart('chartP2Season', {
+                type: 'bar',
+                data: {
+                    labels: ['Primavera', 'Verano', 'Otoño', 'Invierno'],
+                    datasets: [{ label: 'Ventas ($)', data: seasonData.map(Math.round), backgroundColor: ['#10b981', '#f59e0b', '#ea580c', '#0ea5e9'], borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const weekdayData = [totalBase * 0.71, totalBase * 0.29];
+            createChart('chartP2Weekday', {
+                type: 'pie',
+                data: {
+                    labels: ['Entre semana', 'Fin de semana'],
+                    datasets: [{ data: weekdayData.map(Math.round), backgroundColor: ['#4f46e5', '#a5b4fc'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            const holidayData = [totalBase * 0.94, totalBase * 0.06];
+            createChart('chartP2Holiday', {
+                type: 'bar',
+                data: {
+                    labels: ['Día hábil', 'Día festivo (descanso)'],
+                    datasets: [{ label: 'Ventas ($)', data: holidayData.map(Math.round), backgroundColor: ['#0284c7', '#f43f5e'], borderRadius: 6 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            const vacationData = [totalBase * 0.68, totalBase * 0.32];
+            createChart('chartP2Vacation', {
+                type: 'doughnut',
+                data: {
+                    labels: ['Temporada laboral', 'Periodo vacacional'],
+                    datasets: [{ data: vacationData.map(Math.round), backgroundColor: ['#334155', '#14b8a6'] }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // Tabla Resumen DimDate
+            const rows = [
+                { attr: 'EstacionAnio', val: 'Verano (Pico)', ord: 8021 * factor, sales: totalBase * 0.29 },
+                { attr: 'EstacionAnio', val: 'Invierno', ord: 5808 * factor, sales: totalBase * 0.21 },
+                { attr: 'TipoDiaSemana', val: 'Entre semana', ord: 19637 * factor, sales: totalBase * 0.71 },
+                { attr: 'TipoDiaSemana', val: 'Fin de semana', ord: 8022 * factor, sales: totalBase * 0.29 },
+                { attr: 'EsDiaFestivo', val: 'Día festivo', ord: 1659 * factor, sales: totalBase * 0.06 },
+                { attr: 'TemporadaLaboral', val: 'Periodo vacacional', ord: 8850 * factor, sales: totalBase * 0.32 }
+            ];
+
+            document.getElementById('tableP2Body').innerHTML = rows.map(r => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-medium text-indigo-600">${r.attr}</td>
+                    <td class="py-3 px-4">${r.val}</td>
+                    <td class="py-3 px-4 text-right">${fmtNumber(r.ord)}</td>
+                    <td class="py-3 px-4 text-right font-semibold">${fmtCurrency(r.sales)}</td>
+                    <td class="py-3 px-4 text-right">${fmtCurrency(r.sales / Math.max(1, r.ord))}</td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================
+        // RENDERIZADO PÁGINA 3 (DIMENSIÓN PRODUCTO)
+        // =========================================================
+        function renderPage3Charts(factor) {
+            createChart('chartP3Category', {
+                type: 'bar',
+                data: {
+                    labels: baseData.categories.map(c => c.name),
+                    datasets: [
+                        { label: 'Ventas ($)', data: baseData.categories.map(c => Math.round(c.sales * factor)), backgroundColor: '#4f46e5', borderRadius: 4 },
+                        { label: 'Margen ($)', data: baseData.categories.map(c => Math.round((c.sales - c.cost) * factor)), backgroundColor: '#10b981', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            createChart('chartP3Subcategory', {
+                type: 'doughnut',
+                data: {
+                    labels: baseData.subcategories.map(s => s.name),
+                    datasets: [{
+                        data: baseData.subcategories.map(s => Math.round(s.qty * factor)),
+                        backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#0ea5e9', '#10b981', '#f59e0b']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right' } } }
+            });
+
+            document.getElementById('tableP3Body').innerHTML = baseData.topProducts.map((p, idx) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-3 px-4 font-semibold text-slate-400">${idx + 1}</td>
+                    <td class="py-3 px-4 font-medium text-slate-900">${p.name}</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 text-xs rounded-full bg-indigo-50 text-indigo-700 font-medium">${p.cat}</span></td>
+                    <td class="py-3 px-4 text-right">${fmtNumber(p.qty * factor)}</td>
+                    <td class="py-3 px-4 text-right font-semibold">${fmtCurrency(p.sales * factor)}</td>
+                    <td class="py-3 px-4 text-right text-emerald-600 font-medium">${p.margin}%</td>
+                </tr>
+            `).join('');
+        }
+
+        // =========================================================
+        // RENDERIZADO PÁGINA 4 (DIMENSIÓN TERRITORIO)
+        // =========================================================
+        function renderPage4Charts(factor) {
+            createChart('chartP4Country', {
+                type: 'bar',
+                data: {
+                    labels: baseData.territories.map(t => t.country),
+                    datasets: [
+                        { label: 'Ventas ($)', data: baseData.territories.map(t => Math.round(t.sales * factor)), backgroundColor: '#4f46e5', borderRadius: 4 },
+                        { label: 'Costos ($)', data: baseData.territories.map(t => Math.round(t.cost * factor)), backgroundColor: '#cbd5e1', borderRadius: 4 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            createChart('chartP4Share', {
+                type: 'pie',
+                data: {
+                    labels: baseData.territories.map(t => t.country),
+                    datasets: [{
+                        data: baseData.territories.map(t => Math.round(t.sales * factor)),
+                        backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#f43f5e', '#8b5cf6']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            const totalSales = baseData.territories.reduce((acc, t) => acc + t.sales, 0);
+            document.getElementById('tableP4Body').innerHTML = baseData.territories.map(t => {
+                const s = t.sales * factor;
+                const m = (t.sales - t.cost) * factor;
+                const share = ((t.sales / totalSales) * 100).toFixed(1);
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-medium text-slate-900">${t.country}</td>
+                        <td class="py-3 px-4 text-slate-500">${t.group}</td>
+                        <td class="py-3 px-4 text-right">${fmtNumber(t.orders * factor)}</td>
+                        <td class="py-3 px-4 text-right font-semibold">${fmtCurrency(s)}</td>
+                        <td class="py-3 px-4 text-right text-emerald-600 font-medium">${fmtCurrency(m)}</td>
+                        <td class="py-3 px-4 text-right font-medium">${share}%</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Copiar SQL al portapapeles usando document.execCommand('copy')
+        function copySQL() {
+            const text = document.getElementById('sqlCodeBlock').innerText;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Script SQL copiado al portapapeles.');
+            } catch (err) {
+                showToast('No se pudo copiar automáticamente.');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        // Event Listeners para filtros
+        document.getElementById('filterYear').addEventListener('change', updateDashboard);
+        document.getElementById('filterSeason').addEventListener('change', updateDashboard);
+        document.getElementById('filterDayType').addEventListener('change', updateDashboard);
+        document.getElementById('filterHoliday').addEventListener('change', updateDashboard);
+        document.getElementById('filterVacation').addEventListener('change', updateDashboard);
+        document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+            document.getElementById('filterYear').value = 'all';
+            document.getElementById('filterSeason').value = 'all';
+            document.getElementById('filterDayType').value = 'all';
+            document.getElementById('filterHoliday').value = 'all';
+            document.getElementById('filterVacation').value = 'all';
+            updateDashboard();
+        });
+
+        // Inicializar al cargar
+        window.onload = function() {
+            updateDashboard();
+        };
+    </script>
+</body>
+</html>

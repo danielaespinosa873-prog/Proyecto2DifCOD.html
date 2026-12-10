@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AW Ventas · Spring Boot & Mobile Suite</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col md:flex-row bg-[#f8fafc] text-slate-900 antialiased">
+
+    <!-- ===================================================================== -->
+    <!-- BARRA LATERAL IZQUIERDA (SIDEBAR)                                     -->
+    <!-- ===================================================================== -->
+    <aside
+        class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 flex flex-col justify-between sticky top-0 md:h-screen z-40">
+        <div>
+            <!-- Logo -->
+            <div class="flex items-center justify-between md:justify-start gap-3 px-5 h-16 border-b border-slate-200 cursor-pointer"
+                onclick="switchView('inicio')">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-bold text-base tracking-tight text-slate-900 block leading-none">AW
+                            Ventas</span>
+                        <span class="text-[10px] text-indigo-600 font-semibold tracking-wider uppercase">Spring + Mobile
+                            API</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pestañas de Navegación -->
+            <nav class="flex md:flex-col p-3 gap-1.5 overflow-x-auto no-scrollbar">
+                <button onclick="switchView('inicio')" id="nav-inicio"
+                    class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    Inicio
+                </button>
+                <button onclick="switchView('ventas')" id="nav-ventas"
+                    class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                    </svg>
+                    Ventas (Orders)
+                </button>
+                <button onclick="switchView('productos')" id="nav-productos"
+                    class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    Productos
+                </button>
+                <button onclick="switchView('reportes')" id="nav-reportes"
+                    class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                    Reportes
+                </button>
+                <button onclick="switchView('ia')" id="nav-ia"
+                    class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                    Recomendaciones IA
+                </button>
+                <button onclick="switchView('movil')" id="nav-movil"
+                    class="nav-btn flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent transition-all whitespace-nowrap">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                    App Móvil (API)
+                </button>
+            </nav>
+        </div>
+
+        <div class="hidden md:block p-4 border-t border-slate-200 text-xs text-slate-500 space-y-1">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span class="font-medium text-slate-700">Spring Boot REST API</span>
+            </div>
+            <div class="text-[11px] text-slate-400">SQL Server · AdventureWorks</div>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- CONTENEDOR PRINCIPAL                                                  -->
+    <!-- ===================================================================== -->
+    <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+
+        <!-- 1. INICIO -->
+        <section id="view-inicio" class="view-panel space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Resumen comercial</h1>
+                    <p class="text-sm text-slate-600 mt-1">Spring Boot + AdventureWorks · Datos OLTP y análisis IA</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="openOrderModal()"
+                        class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all">
+                        + Nuevo pedido
+                    </button>
+                    <button onclick="switchView('reportes')"
+                        class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium transition-all">
+                        Ver reportes
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Ventas totales</span>
+                    <div id="kpi-ini-ventas" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">$109.85 M</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Pedidos</span>
+                    <div id="kpi-ini-pedidos" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">31,465</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Unidades
+                        vendidas</span>
+                    <div id="kpi-ini-unidades" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">274,914</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-purple-600 uppercase tracking-wider">Ticket promedio</span>
+                    <div id="kpi-ini-ticket" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">USD 3,491.07
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6">
+                <h2 class="text-base font-semibold text-slate-900 mb-4">Tendencia mensual de ventas</h2>
+                <div class="h-80 relative">
+                    <canvas id="chart-inicio-tendencia"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. VENTAS (Orders y Order Details) -->
+        <section id="view-ventas" class="view-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Ventas (Orders & Order
+                        Details)</h1>
+                    <p class="text-sm text-slate-600 mt-1">Listado y formulario de pedidos con líneas de detalle</p>
+                </div>
+                <button onclick="openOrderModal()"
+                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all self-start sm:self-auto">
+                    + Nuevo pedido
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Buscar por cliente o #
+                            pedido</label>
+                        <input type="text" id="ven-search" placeholder="Ej. Devin Phillips o 75123"
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Transportista (ShipVia)</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="ven-shipper" placeholder="Ej. Cargo Transport"
+                                class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                            <button onclick="clearSalesFilters()"
+                                class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">Limpiar</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="renderSalesTable()"
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-all">
+                            Consultar pedidos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                                <th class="py-3.5 px-4">Pedido</th>
+                                <th class="py-3.5 px-4">Fecha</th>
+                                <th class="py-3.5 px-4">Cliente</th>
+                                <th class="py-3.5 px-4">Empleado</th>
+                                <th class="py-3.5 px-4">Transportista</th>
+                                <th class="py-3.5 px-4 text-center">Líneas</th>
+                                <th class="py-3.5 px-4 text-right">Total</th>
+                                <th class="py-3.5 px-4 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-ventas" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PRODUCTOS (Products) -->
+        <section id="view-productos" class="view-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Productos</h1>
+                    <p class="text-sm text-slate-600 mt-1">Catálogo de bicicletas, componentes y accesorios</p>
+                </div>
+                <button onclick="openProductModal()"
+                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all self-start sm:self-auto">
+                    + Nuevo producto
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Buscar por nombre o
+                            código</label>
+                        <input type="text" id="prd-search" placeholder="Ej. Road-750 o BK-R19B-52"
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Filtrar por
+                            subcategoría</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="prd-subcat" placeholder="Escribe para buscar..."
+                                class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                            <button onclick="clearProductFilters()"
+                                class="px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">Limpiar</button>
+                        </div>
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="renderProductsTable()"
+                            class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-all">
+                            Aplicar búsqueda
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                                <th class="py-3.5 px-4">Nombre</th>
+                                <th class="py-3.5 px-4">Código</th>
+                                <th class="py-3.5 px-4">Subcategoría</th>
+                                <th class="py-3.5 px-4 text-right">Precio lista</th>
+                                <th class="py-3.5 px-4 text-right">Costo</th>
+                                <th class="py-3.5 px-4 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-productos" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. REPORTES (Filtros individuales y combinados) -->
+        <section id="view-reportes" class="view-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Reportes de ventas</h1>
+                    <p class="text-sm text-slate-600 mt-1">Parámetros individuales y combinados: Producto, Cliente,
+                        Empleado, Transportista y Fechas</p>
+                </div>
+                <button onclick="generateIAFromReport()"
+                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all self-start sm:self-auto">
+                    Generar recomendaciones IA
+                </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-4">
+                <h2 class="text-sm font-semibold text-indigo-600 uppercase tracking-wider">Filtros del reporte</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Producto</label>
+                        <input type="text" id="rep-producto" placeholder="Escribe para buscar..."
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Cliente</label>
+                        <input type="text" id="rep-cliente" placeholder="Escribe para buscar..."
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Empleado</label>
+                        <input type="text" id="rep-empleado" placeholder="Escribe para buscar..."
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Transportista (ShipVia →
+                            Shippers)</label>
+                        <input type="text" id="rep-shipper" placeholder="Ej. Cargo Transport, Overseas..."
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Desde</label>
+                        <input type="date" id="rep-desde"
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Hasta (inclusive)</label>
+                        <input type="date" id="rep-hasta"
+                            class="w-full rounded-xl bg-white border border-slate-300 text-slate-900 px-3.5 py-2.5 text-sm focus:outline-none focus:border-indigo-500" />
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div class="flex items-center gap-2">
+                        <label class="text-xs font-semibold text-slate-700">Agrupar por:</label>
+                        <select id="rep-agrupar" onchange="updateReportes()"
+                            class="rounded-xl bg-white border border-slate-300 text-slate-900 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500">
+                            <option value="producto">Producto</option>
+                            <option value="cliente">Cliente</option>
+                            <option value="empleado">Empleado</option>
+                            <option value="shipper">Transportista (Shipper)</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-2.5">
+                        <button onclick="clearReportFilters()"
+                            class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-100 transition-colors">Limpiar</button>
+                        <button onclick="updateReportes()"
+                            class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-all">Aplicar
+                            filtros</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-indigo-600 uppercase tracking-wider">Ventas filtradas</span>
+                    <div id="kpi-rep-ventas" class="text-2xl font-bold text-slate-900 mt-1.5">$0.00</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-amber-600 uppercase tracking-wider">Pedidos</span>
+                    <div id="kpi-rep-pedidos" class="text-2xl font-bold text-slate-900 mt-1.5">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-emerald-600 uppercase tracking-wider">Unidades</span>
+                    <div id="kpi-rep-unidades" class="text-2xl font-bold text-slate-900 mt-1.5">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-5">
+                    <span class="text-xs font-semibold text-purple-600 uppercase tracking-wider">Ticket promedio</span>
+                    <div id="kpi-rep-ticket" class="text-2xl font-bold text-slate-900 mt-1.5">USD 0.00</div>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-6">
+                <h3 class="text-base font-semibold text-slate-900 mb-4">Comparativo por grupo</h3>
+                <div class="h-80 relative">
+                    <canvas id="chart-rep-grupo"></canvas>
+                </div>
+            </div>
+
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-200 bg-slate-50">
+                    <h3 class="text-base font-semibold text-slate-900">Desglose del reporte</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr
+                                class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase">
+                                <th class="py-3.5 px-4">Grupo</th>
+                                <th class="py-3.5 px-4 text-right">Ventas</th>
+                                <th class="py-3.5 px-4 text-right">Unidades</th>
+                                <th class="py-3.5 px-4 text-right">Pedidos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-rep-desglose" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. RECOMENDACIONES IA -->
+        <section id="view-ia" class="view-panel hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Recomendaciones IA</h1>
+                    <p class="text-sm text-slate-600 mt-1">Análisis automático generado con Gemini API (<code
+                            class="text-indigo-600 font-semibold">gemini-flash-latest</code>) a partir de los reportes
+                        filtrados</p>
+                </div>
+                <button onclick="generateIAFromReport()"
+                    class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition-all self-start sm:self-auto">
+                    Generar con Gemini IA
+                </button>
+            </div>
+
+            <!-- Configuración de Gemini API Key -->
+            <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="flex-1">
+                    <label for="gemini-api-key" class="block text-xs font-semibold text-slate-700 mb-1">GEMINI_API_KEY
+                        (@google/genai)</label>
+                    <input type="password" id="gemini-api-key" placeholder="Pega tu API Key de Google AI Studio..."
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                </div>
+                <div class="flex items-end gap-2">
+                    <button onclick="saveGeminiKey()"
+                        class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition-all">
+                        Guardar Key
+                    </button>
+                </div>
+            </div>
+
+            <!-- Código de referencia de la API -->
+            <details class="glass-card rounded-2xl p-4">
+                <summary class="text-xs font-semibold text-slate-700 cursor-pointer select-none">Ver código de
+                    integración (@google/genai)</summary>
+                <pre class="mt-3 p-3 rounded-xl bg-slate-900 text-slate-100 text-xs font-mono overflow-x-auto"><code>import { GoogleGenAI } from '@google/genai';
+
+const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+const response = await ai.models.generateContent({
+  model: 'gemini-flash-latest',
+  contents: promptDelReporte,
+});
+console.log(response.text);</code></pre>
+            </details>
+
+            <div id="ia-container" class="space-y-4">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </section>
+
+        <!-- 6. APP MÓVIL (Simulador de consulta REST API) -->
+        <section id="view-movil" class="view-panel hidden space-y-6">
+            <div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Consulta desde App Móvil (REST
+                    API)</h1>
+                <p class="text-sm text-slate-600 mt-1">Previsualización móvil consumiendo los endpoints de Spring Boot
+                    (<code class="text-indigo-600 font-semibold">/api/reportes</code> y <code
+                        class="text-indigo-600 font-semibold">/api/ia/recomendaciones</code>)</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <!-- Marco de Teléfono Móvil -->
+                <div
+                    class="mx-auto w-full max-w-[360px] bg-slate-900 rounded-[2.5rem] p-3 shadow-2xl border-4 border-slate-800">
+                    <div class="bg-slate-50 rounded-[2rem] overflow-hidden h-[600px] flex flex-col">
+                        <!-- Status bar -->
+                        <div class="bg-indigo-600 text-white px-5 py-4 flex items-center justify-between">
+                            <div>
+                                <div class="text-xs opacity-80">AW Ventas Mobile</div>
+                                <div class="font-bold text-base">Reportes & IA</div>
+                            </div>
+                            <button onclick="syncMobileView()"
+                                class="text-xs bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-lg font-medium">Sincronizar</button>
+                        </div>
+                        <!-- Contenido móvil -->
+                        <div id="mobile-feed" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
+                            <!-- Se llena dinámicamente -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Documentación rápida de Endpoints Spring Boot -->
+                <div class="glass-card rounded-2xl p-6 space-y-4">
+                    <h2 class="text-base font-bold text-slate-900">Endpoints REST para la App Móvil</h2>
+                    <p class="text-sm text-slate-600">La aplicación móvil consulta directamente el backend en Spring
+                        Boot mediante JSON:</p>
+                    <div class="space-y-3 text-xs font-mono">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold mr-2">GET</span>
+                            <span
+                                class="text-slate-800">/api/reportes?producto=&cliente=&empleado=&shipper=&desde=&hasta=</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold mr-2">POST</span>
+                            <span class="text-slate-800">/api/ia/recomendaciones</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold mr-2">GET</span>
+                            <span class="text-slate-800">/api/ventas</span> · <span
+                                class="text-slate-800">/api/productos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODALES CRUD                                                          -->
+    <!-- ===================================================================== -->
+    <!-- Modal Pedido (Orders + Order Details) -->
+    <div id="modal-order"
+        class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Nuevo pedido (Order & Details)</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Cliente</label>
+                    <input type="text" id="ord-cliente"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        placeholder="Ej. Devin Phillips" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Empleado</label>
+                        <input type="text" id="ord-empleado"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                            value="Michael Blythe" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Transportista (ShipVia)</label>
+                        <input type="text" id="ord-shipper"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                            value="Cargo Transport" />
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Producto (Order Detail)</label>
+                    <input type="text" id="ord-producto"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        value="Mountain-200 Black, 38" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Unidades</label>
+                        <input type="number" id="ord-unidades" min="1" value="2"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Total (USD)</label>
+                        <input type="number" id="ord-total" step="0.01" min="0" value="4589.98"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-order')"
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button onclick="saveOrder()"
+                    class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Guardar
+                    pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Producto -->
+    <div id="modal-product"
+        class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <h3 id="modal-product-title" class="text-lg font-bold text-slate-900">Nuevo producto</h3>
+            <input type="hidden" id="prd-edit-id" />
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+                    <input type="text" id="prd-nombre"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        placeholder="Ej. Road-750 Black, 52" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Código</label>
+                    <input type="text" id="prd-codigo"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        placeholder="Ej. BK-R19B-52" />
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Subcategoría</label>
+                    <input type="text" id="prd-subcat-input"
+                        class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                        placeholder="Bikes · Road Bikes" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Precio lista (USD)</label>
+                        <input type="number" id="prd-precio" step="0.01" min="0" value="539.99"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Costo (USD)</label>
+                        <input type="number" id="prd-costo" step="0.01" min="0" value="343.65"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-product')"
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button onclick="saveProduct()"
+                    class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Confirmación -->
+    <div id="modal-confirm"
+        class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">Confirmar eliminación</h3>
+            <p id="confirm-msg" class="text-sm text-slate-600">¿Estás seguro de que deseas eliminar este registro?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('modal-confirm')"
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+                <button id="btn-confirm-delete"
+                    class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BASE_KPIS = { sales: 109850000, orders: 31465, units: 274914 };
+        let addedSales = 0, addedOrders = 0, addedUnits = 0;
+
+        let salesOrders = [
+            { id: 75123, date: '2025-06-29', client: 'Devin Phillips', employee: 'Michael Blythe', shipper: 'Cargo Transport', lines: 3, total: 204.90, product: 'Road-750 Black, 52', units: 2 },
+            { id: 75122, date: '2025-06-29', client: 'Caleb Lal', employee: 'Linda Mitchell', shipper: 'Overseas Deluxe', lines: 2, total: 34.22, product: 'HL Bottom Bracket', units: 1 },
+            { id: 75121, date: '2025-06-29', client: 'Noah Hall', employee: 'Jillian Carson', shipper: 'XRQ - Truck Ground', lines: 3, total: 82.85, product: 'Mountain-200 Black, 38', units: 1 },
+            { id: 75120, date: '2025-06-29', client: 'Olivia Stewart', employee: 'Garrett Vargas', shipper: 'Cargo Transport', lines: 3, total: 93.88, product: 'Mountain-200 Black, 42', units: 2 },
+            { id: 75119, date: '2025-06-29', client: 'Alexandra Howard', employee: 'Tsvi Reiter', shipper: 'ZY - Express', lines: 3, total: 46.72, product: 'Road-750 Black, 48', units: 1 }
+        ];
+
+        let products = [
+            { id: 1, name: 'Road-750 Black, 52', code: 'BK-R19B-52', subcat: 'Bikes · Road Bikes', price: 539.99, cost: 343.65 },
+            { id: 2, name: 'Road-750 Black, 48', code: 'BK-R19B-48', subcat: 'Bikes · Road Bikes', price: 539.99, cost: 343.65 },
+            { id: 3, name: 'HL Bottom Bracket', code: 'BB-9108', subcat: 'Components · Bottom Brackets', price: 121.49, cost: 53.94 },
+            { id: 4, name: 'Mountain-200 Black, 38', code: 'BK-M68B-38', subcat: 'Bikes · Mountain Bikes', price: 2294.99, cost: 1251.98 },
+            { id: 5, name: 'Mountain-200 Black, 42', code: 'BK-M68B-42', subcat: 'Bikes · Mountain Bikes', price: 2294.99, cost: 1251.98 }
+        ];
+
+        let reportTransactions = [
+            { date: '2024-03-15', product: 'Mountain-200 Black, 38', client: 'Devin Phillips', employee: 'Michael Blythe', shipper: 'Cargo Transport', sales: 4400593.49, units: 2977, orders: 1384 },
+            { date: '2024-06-20', product: 'Mountain-200 Black, 42', client: 'Olivia Stewart', employee: 'Linda Mitchell', shipper: 'Overseas Deluxe', sales: 4009894.76, units: 2664, orders: 1277 },
+            { date: '2024-09-10', product: 'Mountain-200 Silver, 38', client: 'Noah Hall', employee: 'Jillian Carson', shipper: 'XRQ - Truck Ground', sales: 3692818.09, units: 2396, orders: 1094 },
+            { date: '2024-11-05', product: 'Road-250 Black, 44', client: 'Caleb Lal', employee: 'Garrett Vargas', shipper: 'Cargo Transport', sales: 2518857.31, units: 1642, orders: 705 },
+            { date: '2025-02-18', product: 'Road-150 Red, 56', client: 'Alexandra Howard', employee: 'Tsvi Reiter', shipper: 'ZY - Express', sales: 1847818.63, units: 884, orders: 475 }
+        ];
+
+        let iaRecommendations = [];
+        const charts = {};
+
+        window.switchView = function (viewName) {
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                b.classList.remove('bg-indigo-50', 'text-indigo-700', 'border-indigo-200', 'font-semibold');
+                b.classList.add('text-slate-600', 'border-transparent', 'font-medium');
+            });
+            const active = document.getElementById(`nav-${viewName}`);
+            active.classList.remove('text-slate-600', 'border-transparent', 'font-medium');
+            active.classList.add('bg-indigo-50', 'text-indigo-700', 'border-indigo-200', 'font-semibold');
+
+            if (viewName === 'inicio') renderInicioChart();
+            if (viewName === 'ventas') renderSalesTable();
+            if (viewName === 'productos') renderProductsTable();
+            if (viewName === 'reportes') updateReportes();
+            if (viewName === 'ia') renderIAView();
+            if (viewName === 'movil') syncMobileView();
+        };
+
+        function renderChart(id, config) {
+            if (charts[id]) charts[id].destroy();
+            const ctx = document.getElementById(id).getContext('2d');
+            charts[id] = new Chart(ctx, config);
+        }
+
+        function updateInicioKPIs() {
+            const totSales = BASE_KPIS.sales + addedSales;
+            const totOrders = BASE_KPIS.orders + addedOrders;
+            const totUnits = BASE_KPIS.units + addedUnits;
+            const ticket = totOrders > 0 ? totSales / totOrders : 0;
+            document.getElementById('kpi-ini-ventas').textContent = `$${(totSales / 1e6).toFixed(2)} M`;
+            document.getElementById('kpi-ini-pedidos').textContent = totOrders.toLocaleString('en-US');
+            document.getElementById('kpi-ini-unidades').textContent = totUnits.toLocaleString('en-US');
+            document.getElementById('kpi-ini-ticket').textContent = `USD ${ticket.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        function renderInicioChart() {
+            renderChart('chart-inicio-tendencia', {
+                type: 'line',
+                data: {
+                    labels: ['2022-05', '2022-12', '2023-07', '2024-02', '2024-09', '2025-03', '2025-06'],
+                    datasets: [{
+                        label: 'Ventas (M USD)',
+                        data: [0.8, 1.6, 3.8, 2.6, 3.8, 4.8, 5.1],
+                        borderColor: '#4f46e5',
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#059669',
+                        pointBorderColor: '#ffffff',
+                        pointRadius: 4.5,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#f1f5f9' }, ticks: { color: '#475569' } },
+                        y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { color: '#475569', callback: v => `USD ${v.toFixed(2)} M` } }
+                    }
+                }
+            });
+        }
+
+        window.closeModal = function (id) { document.getElementById(id).classList.add('hidden'); };
+
+        function openConfirmModal(msg, onConfirm) {
+            document.getElementById('confirm-msg').textContent = msg;
+            document.getElementById('btn-confirm-delete').onclick = () => { onConfirm(); closeModal('modal-confirm'); };
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        }
+
+        // VENTAS
+        window.clearSalesFilters = function () {
+            document.getElementById('ven-search').value = '';
+            document.getElementById('ven-shipper').value = '';
+            renderSalesTable();
+        };
+
+        window.renderSalesTable = function () {
+            const q = document.getElementById('ven-search').value.toLowerCase().trim();
+            const sh = document.getElementById('ven-shipper').value.toLowerCase().trim();
+            const filtered = salesOrders.filter(o =>
+                (!q || o.client.toLowerCase().includes(q) || String(o.id).includes(q)) &&
+                (!sh || o.shipper.toLowerCase().includes(sh))
+            );
+            document.getElementById('table-ventas').innerHTML = filtered.map(o => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-3 px-4 font-semibold text-indigo-600">#${o.id}</td>
+          <td class="py-3 px-4 text-slate-600">${o.date}</td>
+          <td class="py-3 px-4 font-medium text-slate-900">${o.client}</td>
+          <td class="py-3 px-4 text-slate-600">${o.employee}</td>
+          <td class="py-3 px-4 text-slate-600">${o.shipper}</td>
+          <td class="py-3 px-4 text-center text-slate-600">${o.lines}</td>
+          <td class="py-3 px-4 text-right font-medium text-slate-900">USD ${o.total.toFixed(2)}</td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteOrder(${o.id})" class="px-2.5 py-1 rounded border border-red-200 text-xs font-medium text-red-600 hover:bg-red-50">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+        };
+
+        window.openOrderModal = function () {
+            document.getElementById('ord-cliente').value = '';
+            document.getElementById('modal-order').classList.remove('hidden');
+        };
+
+        window.saveOrder = function () {
+            const client = document.getElementById('ord-cliente').value.trim() || 'Cliente General';
+            const employee = document.getElementById('ord-empleado').value.trim() || 'Michael Blythe';
+            const shipper = document.getElementById('ord-shipper').value.trim() || 'Cargo Transport';
+            const product = document.getElementById('ord-producto').value.trim() || 'Mountain-200 Black, 38';
+            const units = parseInt(document.getElementById('ord-unidades').value, 10) || 1;
+            const total = parseFloat(document.getElementById('ord-total').value) || 0;
+            const nextId = salesOrders.length ? Math.max(...salesOrders.map(o => o.id)) + 1 : 75124;
+            const today = new Date().toISOString().split('T')[0];
+
+            salesOrders.unshift({ id: nextId, date: today, client, employee, shipper, lines: 1, total, product, units });
+            reportTransactions.unshift({ date: today, product, client, employee, shipper, sales: total, units, orders: 1 });
+            addedSales += total; addedOrders += 1; addedUnits += units;
+
+            updateInicioKPIs();
+            closeModal('modal-order');
+            renderSalesTable();
+        };
+
+        window.deleteOrder = function (id) {
+            openConfirmModal('¿Deseas eliminar este pedido?', () => {
+                salesOrders = salesOrders.filter(o => o.id !== id);
+                renderSalesTable();
+            });
+        };
+
+        // PRODUCTOS
+        window.clearProductFilters = function () {
+            document.getElementById('prd-search').value = '';
+            document.getElementById('prd-subcat').value = '';
+            renderProductsTable();
+        };
+
+        window.renderProductsTable = function () {
+            const q = document.getElementById('prd-search').value.toLowerCase().trim();
+            const sub = document.getElementById('prd-subcat').value.toLowerCase().trim();
+            const filtered = products.filter(p =>
+                (!q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q)) &&
+                (!sub || p.subcat.toLowerCase().includes(sub))
+            );
+            document.getElementById('table-productos').innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-3 px-4 font-medium text-slate-900">${p.name}</td>
+          <td class="py-3 px-4 text-slate-600">${p.code}</td>
+          <td class="py-3 px-4 text-slate-600">${p.subcat}</td>
+          <td class="py-3 px-4 text-right font-medium text-slate-900">USD ${p.price.toFixed(2)}</td>
+          <td class="py-3 px-4 text-right text-slate-600">USD ${p.cost.toFixed(2)}</td>
+          <td class="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+            <button onclick="openProductModal(${p.id})" class="px-2.5 py-1 rounded border border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-100">Editar</button>
+            <button onclick="deleteProduct(${p.id})" class="px-2.5 py-1 rounded border border-red-200 text-xs font-medium text-red-600 hover:bg-red-50">Eliminar</button>
+          </td>
+        </tr>
+      `).join('');
+        };
+
+        window.openProductModal = function (id = null) {
+            const title = document.getElementById('modal-product-title');
+            if (id) {
+                const p = products.find(x => x.id === id);
+                title.textContent = 'Editar producto';
+                document.getElementById('prd-edit-id').value = p.id;
+                document.getElementById('prd-nombre').value = p.name;
+                document.getElementById('prd-codigo').value = p.code;
+                document.getElementById('prd-subcat-input').value = p.subcat;
+                document.getElementById('prd-precio').value = p.price;
+                document.getElementById('prd-costo').value = p.cost;
+            } else {
+                title.textContent = 'Nuevo producto';
+                document.getElementById('prd-edit-id').value = '';
+                document.getElementById('prd-nombre').value = '';
+                document.getElementById('prd-codigo').value = '';
+                document.getElementById('prd-subcat-input').value = '';
+                document.getElementById('prd-precio').value = '0';
+                document.getElementById('prd-costo').value = '0';
+            }
+            document.getElementById('modal-product').classList.remove('hidden');
+        };
+
+        window.saveProduct = function () {
+            const id = document.getElementById('prd-edit-id').value;
+            const name = document.getElementById('prd-nombre').value.trim();
+            const code = document.getElementById('prd-codigo').value.trim();
+            const subcat = document.getElementById('prd-subcat-input').value.trim();
+            const price = parseFloat(document.getElementById('prd-precio').value) || 0;
+            const cost = parseFloat(document.getElementById('prd-costo').value) || 0;
+            if (!name) return;
+            if (id) {
+                const idx = products.findIndex(x => x.id == id);
+                if (idx > -1) products[idx] = { id: Number(id), name, code, subcat, price, cost };
+            } else {
+                const nextId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                products.unshift({ id: nextId, name, code, subcat, price, cost });
+            }
+            closeModal('modal-product');
+            renderProductsTable();
+        };
+
+        window.deleteProduct = function (id) {
+            openConfirmModal('¿Deseas eliminar este producto?', () => {
+                products = products.filter(p => p.id !== id);
+                renderProductsTable();
+            });
+        };
+
+        // REPORTES
+        function getFilteredReports() {
+            const prod = document.getElementById('rep-producto').value.toLowerCase().trim();
+            const cli = document.getElementById('rep-cliente').value.toLowerCase().trim();
+            const emp = document.getElementById('rep-empleado').value.toLowerCase().trim();
+            const ship = document.getElementById('rep-shipper').value.toLowerCase().trim();
+            const desde = document.getElementById('rep-desde').value;
+            const hasta = document.getElementById('rep-hasta').value;
+
+            return reportTransactions.filter(t =>
+                (!prod || t.product.toLowerCase().includes(prod)) &&
+                (!cli || t.client.toLowerCase().includes(cli)) &&
+                (!emp || t.employee.toLowerCase().includes(emp)) &&
+                (!ship || t.shipper.toLowerCase().includes(ship)) &&
+                (!desde || t.date >= desde) &&
+                (!hasta || t.date <= hasta)
+            );
+        }
+
+        window.clearReportFilters = function () {
+            ['rep-producto', 'rep-cliente', 'rep-empleado', 'rep-shipper', 'rep-desde', 'rep-hasta'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('rep-agrupar').value = 'producto';
+            updateReportes();
+        };
+
+        window.updateReportes = function () {
+            const filtered = getFilteredReports();
+            const groupBy = document.getElementById('rep-agrupar').value;
+
+            const totSales = filtered.reduce((s, t) => s + t.sales, 0);
+            const totOrders = filtered.reduce((s, t) => s + t.orders, 0);
+            const totUnits = filtered.reduce((s, t) => s + t.units, 0);
+            const ticket = totOrders > 0 ? totSales / totOrders : 0;
+
+            document.getElementById('kpi-rep-ventas').textContent = `$${(totSales / 1e6).toFixed(2)} M`;
+            document.getElementById('kpi-rep-pedidos').textContent = totOrders.toLocaleString('en-US');
+            document.getElementById('kpi-rep-unidades').textContent = totUnits.toLocaleString('en-US');
+            document.getElementById('kpi-rep-ticket').textContent = `USD ${ticket.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            const grouped = {};
+            filtered.forEach(t => {
+                const key = groupBy === 'cliente' ? t.client : (groupBy === 'empleado' ? t.employee : (groupBy === 'shipper' ? t.shipper : t.product));
+                if (!grouped[key]) grouped[key] = { name: key, sales: 0, units: 0, orders: 0 };
+                grouped[key].sales += t.sales;
+                grouped[key].units += t.units;
+                grouped[key].orders += t.orders;
+            });
+
+            const list = Object.values(grouped).sort((a, b) => b.sales - a.sales);
+            renderChart('chart-rep-grupo', {
+                type: 'bar',
+                data: {
+                    labels: list.map(x => x.name),
+                    datasets: [{
+                        label: 'Ventas (USD)',
+                        data: list.map(x => x.sales),
+                        backgroundColor: list.map((_, idx) => idx === 0 ? '#4f46e5' : '#059669'),
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { color: '#f1f5f9' }, ticks: { color: '#475569', callback: v => `$${(v / 1e6).toFixed(2)} M` } },
+                        y: { grid: { display: false }, ticks: { color: '#0f172a' } }
+                    }
+                }
+            });
+
+            document.getElementById('table-rep-desglose').innerHTML = list.map(row => `
+        <tr class="hover:bg-slate-50 transition-colors">
+          <td class="py-3 px-4 font-medium text-slate-900">${row.name}</td>
+          <td class="py-3 px-4 text-right font-medium text-slate-900">USD ${row.sales.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          <td class="py-3 px-4 text-right text-slate-600">${row.units.toLocaleString('en-US')}</td>
+          <td class="py-3 px-4 text-right text-slate-600">${row.orders.toLocaleString('en-US')}</td>
+        </tr>
+      `).join('');
+        };
+
+        // RECOMENDACIONES IA CON GEMINI API (@google/genai)
+        window.saveGeminiKey = function () {
+            const input = document.getElementById('gemini-api-key');
+            if (!input) return;
+            const key = input.value.trim().replace(/^["']|["']$/g, '');
+            input.value = key;
+            if (key) {
+                localStorage.setItem('gemini_api_key', key);
+                alert('GEMINI_API_KEY guardada en este navegador.');
+            } else {
+                localStorage.removeItem('gemini_api_key');
+                alert('GEMINI_API_KEY eliminada.');
+            }
+        };
+
+        window.generateIAFromReport = async function () {
+            const filtered = getFilteredReports();
+            const totSales = filtered.reduce((s, t) => s + t.sales, 0);
+            const totUnits = filtered.reduce((s, t) => s + t.units, 0);
+            const totOrders = filtered.reduce((s, t) => s + t.orders, 0);
+            const topItems = [...filtered].sort((a, b) => b.sales - a.sales).slice(0, 5);
+
+            switchView('ia');
+            const container = document.getElementById('ia-container');
+            const apiKey = (document.getElementById('gemini-api-key')?.value || localStorage.getItem('gemini_api_key') || '').trim().replace(/^["']|["']$/g, '');
+
+            if (!apiKey) {
+                container.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 border-amber-200 bg-amber-50/60 space-y-2">
+            <h3 class="text-base font-bold text-amber-900">Falta GEMINI_API_KEY</h3>
+            <p class="text-sm text-amber-800">Ingresa tu API Key de Google AI Studio arriba y presiona <strong>Guardar Key</strong> para generar recomendaciones reales con <code class="font-semibold">gemini-flash-latest</code>.</p>
+          </div>
+        `;
+                return;
+            }
+
+            container.innerHTML = `
+        <div class="glass-card rounded-2xl p-6 flex items-center gap-3 text-slate-600">
+          <div class="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <span class="text-sm font-medium">Consultando Gemini API (gemini-flash-latest) sobre ${filtered.length} registros del reporte...</span>
+        </div>
+      `;
+
+            const prompt = `Eres un analista de inteligencia de negocios para AdventureWorks.
+Analiza el siguiente resumen de ventas filtrado:
+- Registros: ${filtered.length}
+- Ventas totales: USD ${totSales.toFixed(2)}
+- Unidades vendidas: ${totUnits}
+- Pedidos: ${totOrders}
+- Top productos/segmentos: ${JSON.stringify(topItems)}
+
+Devuelve UNICAMENTE un JSON válido (sin markdown ni texto adicional) con un arreglo de 3 recomendaciones, cada una con:
+{"title": "...", "priority": "Prioridad Alta" | "Prioridad Media" | "Prioridad Baja", "text": "..."}`;
+
+            try {
+                const res = await fetch(
+                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${encodeURIComponent(apiKey)}`,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: prompt }] }],
+                            generationConfig: { responseMimeType: 'application/json' }
+                        })
+                    }
+                );
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error?.message || `HTTP ${res.status}`);
+                }
+
+                const rawText = (data.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+                const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+                const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : rawText);
+
+                iaRecommendations = parsed.map(rec => ({
+                    title: rec.title || 'Recomendación IA',
+                    priority: rec.priority || 'Prioridad Media',
+                    badgeClass: (rec.priority || '').includes('Alta')
+                        ? 'bg-indigo-100 text-indigo-700'
+                        : (rec.priority || '').includes('Baja')
+                            ? 'bg-slate-100 text-slate-700'
+                            : 'bg-emerald-100 text-emerald-700',
+                    text: rec.text || ''
+                }));
+                renderIAView();
+            } catch (err) {
+                container.innerHTML = `
+          <div class="glass-card rounded-2xl p-5 border-rose-200 bg-rose-50/60 space-y-2">
+            <h3 class="text-base font-bold text-rose-900">Error al consultar Gemini API</h3>
+            <p class="text-sm text-rose-800">${err.message || err}</p>
+          </div>
+        `;
+            }
+        };
+
+        function renderIAView() {
+            if (iaRecommendations.length === 0) {
+                document.getElementById('ia-container').innerHTML = `
+          <div class="glass-card rounded-2xl p-5 text-sm text-slate-600">
+            Presiona <strong>Generar con Gemini IA</strong> para analizar el reporte actual.
+          </div>
+        `;
+                return;
+            }
+            document.getElementById('ia-container').innerHTML = iaRecommendations.map(rec => `
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">${rec.title}</h3>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${rec.badgeClass}">${rec.priority}</span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">${rec.text}</p>
+        </div>
+      `).join('');
+        }
+
+        // APP MÓVIL
+        window.syncMobileView = function () {
+            const filtered = getFilteredReports();
+            const totSales = filtered.reduce((s, t) => s + t.sales, 0);
+            if (iaRecommendations.length === 0) generateIAFromReport();
+
+            document.getElementById('mobile-feed').innerHTML = `
+        <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-xs">
+          <div class="text-[11px] font-semibold text-indigo-600 uppercase">Reporte en vivo</div>
+          <div class="text-xl font-bold text-slate-900 mt-1">$${(totSales / 1e6).toFixed(2)} M</div>
+          <div class="text-xs text-slate-500 mt-0.5">${filtered.length} registros consultados vía REST</div>
+        </div>
+        ${iaRecommendations.map(r => `
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200 shadow-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">${r.title}</span>
+            </div>
+            <p class="text-xs text-slate-600">${r.text}</p>
+          </div>
+        `).join('')}
+      `;
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey && document.getElementById('gemini-api-key')) {
+                document.getElementById('gemini-api-key').value = savedKey;
+            }
+            updateInicioKPIs();
+            renderInicioChart();
+        });
+    </script>
+</body>
+
+</html>
